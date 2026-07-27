@@ -79,6 +79,21 @@ _No entries yet._
   restores comment-metavariable binding, at which point the `transform`/`fix`
   form documented in [`COMPAT-FIX-0-45.md`](./COMPAT-FIX-0-45.md) is reinstated.
 
+  **Renewed 2026-07-29.** 0.45.0 is still the latest release (npm + GitHub; no
+  0.45.1, no 0.46). `strictness.rs` on `main` is **byte-for-byte identical** to
+  the 0.45.0 state — the three breaking commits (Jul 19, 2026) are the most
+  recent touches to the file; no revert, no fix. No issue has been filed by anyone
+  (searched open issues through #2846 + closed + discussions). The motivating
+  feature (#2821, `strictness: relaxed` for Python line continuations) shipped
+  cleanly and its release notes do not flag the metavariable-binding side effect
+  as breaking. **The regression persists exactly as documented; file the drafted
+  issue.** The renewal also sharpens the minimal fix (see the issue body below):
+  it is a *two-function separation* — keep `should_skip_comment()` returning
+  `true` for `Smart` (the intended structural behavior) but revert
+  `should_skip_cand_for_metavar()` to its 0.44.1 explicit `false` for `Smart`
+  (metavar binding is a distinct purpose from structural node skipping; the
+  0.45.0 "unification" `b358c284` conflated them).
+
   <details>
   <summary><strong>Drafted GitHub issue — NOT FILED.</strong> Paste-ready; filing needs an explicit go-ahead.</summary>
 
@@ -172,16 +187,46 @@ _No entries yet._
   leaf nodes in tree-sitter — no sub-nodes to bind to). So there is currently no
   way to bind a metavariable to a comment node in 0.45.0.
 
-  ### Suggested fixes (any one resolves it)
+  ### Context — issue #2821
+
+  This regression came in via #2821 (`[feature] Extend strictness: relaxed to
+  ignore Python line continuations`), shipped in 0.45.0. The intended behavior
+  — `Smart` ignoring comments in *structural* matching, so `$A($B)` matches
+  `foo(/* before */ bar /* after */)` — is correct and should be kept. The bug is
+  that the same change also disabled metavariable *binding* to comment nodes,
+  which was never intended.
+
+  ### Suggested fix (minimal, recommended)
+
+  The two functions have two distinct purposes; the 0.45.0 "unification"
+  (`b358c284`) conflated them. Split them back:
+
+  - `should_skip_comment()` — controls **structural** node skipping. **Keep**
+    returning `true` for `Smart` (the intended `$A($B)`-ignores-comments
+    behavior from #2821).
+  - `should_skip_cand_for_metavar()` — controls **metavariable binding**.
+    **Revert** to its 0.44.1 explicit `false` for `Smart`, so metavars can bind
+    to any node, including comment/extra nodes.
+
+  ```rust
+  // strictness.rs — proposed (restores 0.44.1 metavar binding, keeps 0.45.0 structural behavior)
+  fn should_skip_cand_for_metavar(&self, candidate: &Node) -> bool {
+      match self {
+          M::Cst | M::Ast | M::Smart => false,  // Smart metavars bind to ANY node (incl. comments)
+          M::Relaxed | M::Signature | M::Template => skip_comment(candidate),
+      }
+  }
+  // should_skip_comment() unchanged from 0.45.0 — Smart still skips comments structurally.
+  ```
+
+  This is surgical, preserves #2821's intended behavior, and restores
+  bare-metavar + `kind: comment` binding.
+
+  ### Broader enablers (not required to fix this)
 
   1. Add `strictness` as a valid rule-level / constraint field (not just the
-     pattern object form).
-  2. Revert `should_skip_cand_for_metavar()` so `Smart` doesn't skip metavariable
-     binding for extra nodes, while still skipping comments for *structural*
-     pattern matching. (Least invasive — preserves the intended
-     `$A($B)`-ignores-comments behavior for structural patterns while restoring
-     bare-metavar binding.)
-  3. Add an implicit `$0` metavariable that binds to the full matched node text.
+     pattern object form) — lets users opt into `cst` per-rule.
+  2. Add an implicit `$0` metavariable that binds to the full matched node text.
 
   ###### Environment
 
@@ -197,11 +242,15 @@ _No entries yet._
 
 ## Notes
 
-- **Nothing is filed upstream yet.** The drafted issue above is paste-ready but
-  is **not** filed; filing needs an explicit go-ahead. Recommended fix to lead
-  with upstream is option **#2** (least invasive — preserves the intended
-  structural behavior while restoring bare-metavar binding), with **#1**
-  (rule-level `strictness`) as the broader enabler.
+- **Nothing is filed upstream yet (renewed 2026-07-29: still nothing filed by
+  anyone; 0.45.0 still latest; `main` byte-identical to 0.45.0).** The drafted
+  issue above is paste-ready but is **not** filed; filing needs an explicit
+  go-ahead. The renewal sharpened the recommended fix from "option #2" to a
+  precise *two-function separation* — keep `should_skip_comment()` returning
+  `true` for `Smart` (the #2821 structural behavior), revert
+  `should_skip_cand_for_metavar()` to its 0.44.1 explicit `false` for `Smart`
+  (metavar binding is a distinct purpose). Rule-level `strictness` and an
+  implicit `$0` remain broader enablers, not required to fix this.
 - **The full root-cause analysis lives in [`COMPAT-FIX-0-45.md`](./COMPAT-FIX-0-45.md)** —
   the exact `should_skip_cand_for_metavar` code path, a tried-and-rejected matrix
   of workarounds (`all:` composition, `regex` capture groups, `$0`/`$$VAR`,
