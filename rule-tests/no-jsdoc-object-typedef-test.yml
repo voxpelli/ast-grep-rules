@@ -61,6 +61,13 @@ valid:
    * @property {object} metadata
    * ```
    */
+- |
+  /**
+   * ~~~js
+   * @typedef {object} PacketData
+   * @property {object} metadata
+   * ~~~
+   */
 invalid:
 - |
   /**

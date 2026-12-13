@@ -25,4 +25,4 @@ rule:
     - regex: '(?m)^(?:/\*\*|[ \t]*\*?)[ \t]*@typedef[ \t]+\{object\}[ \t]+[\w$]+(?:[ \t]+-[^@\r\n]*)?\s[\s*]*@prop(?:erty)?[ \t]+\{'
     # A comment is one match. Keep ambiguous blocks out of the sweep.
     - not:
-        regex: '(?s)@example\b|```|@typedef\b.*@typedef\b'
+        regex: '(?s)@example\b|```|~~~|@typedef\b.*@typedef\b'
