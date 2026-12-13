@@ -75,9 +75,11 @@ _No entries yet._
   Severity: regression (lost auto-fix + dynamic message content; detection
   intact) · Ownership: upstream (ast-grep 0.45.0) · Workaround: **partial, in
   place** — Solution A degrades the three rules to static-message detection (and
-  manual edit for object-typedef); full capability returns if/when upstream
-  restores comment-metavariable binding, at which point the `transform`/`fix`
-  form documented in [`COMPAT-FIX-0-45.md`](./COMPAT-FIX-0-45.md) is reinstated.
+  manual edit for object-typedef).
+
+  **Retest on 0.51.4.** The published 0.1.0 rule binds the comment again.
+  Keep the old replacement disabled. It also deletes property types in
+  the same comment. See [the regression example](README.md#editing-object-typedefs).
 
   <details>
   <summary><strong>Drafted GitHub issue — NOT FILED.</strong> Paste-ready; filing needs an explicit go-ahead.</summary>
@@ -205,8 +207,7 @@ _No entries yet._
 - **The full root-cause analysis lives in [`COMPAT-FIX-0-45.md`](./COMPAT-FIX-0-45.md)** —
   the exact `should_skip_cand_for_metavar` code path, a tried-and-rejected matrix
   of workarounds (`all:` composition, `regex` capture groups, `$0`/`$$VAR`,
-  pattern-object `strictness: cst`), and the revert path (re-instate the
-  `transform`/`fix` form once upstream restores comment-metavariable binding).
+  pattern-object `strictness: cst`), and the historical `transform`/`fix` implementation.
   This file is the durable tracker entry; that one is the working findings doc.
 - **Cross-project convergence before filing:** the sibling tracker at
   [`voxpelli/claude-beads`](https://github.com/voxpelli/claude-beads)’s

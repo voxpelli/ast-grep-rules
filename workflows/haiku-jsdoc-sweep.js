@@ -17,8 +17,8 @@
 //              Every finding-carrying file lands in exactly one grouping
 //              (file-disjoint), so parallel agents never fight over a file.
 //   3. Apply   (1 cheap agent per grouping, parallel) fixes each finding by
-//              doing EXACTLY what the rule's message/note says — bulk
-//              --update-all for object-typedefs, the two-edit hoist for inline
+//              doing EXACTLY what the rule's message/note says — manual
+//              typedef edits, the two-edit hoist for inline
 //              imports, `unknown`+narrow (or "leave it") for `any`. No repo-wide
 //              build, no commit.
 //   4. Recover retries an unclean grouping once on the cheap model.
@@ -184,8 +184,9 @@ ${g.files.map(f => '  - ' + f).join('\n')}
 Steps:
 1. List findings + read every FULL message AND note:  ${AG} scan -c ${CFG} ${files}
 2. Resolve every finding by doing EXACTLY what its message/note instructs. Efficiency:
-   - object-typedef findings are bulk auto-fixable — clear them for these files in one shot:
-     ${AG} scan -c ${CFG} ${files} --update-all   (run WITHOUT --json; --update-all is dropped when --json is present)
+   - object-typedef findings: check that the properties belong to the named typedef.
+     Remove only \`{object} \` after \`@typedef\`. Preserve all property types, including
+     \`@property {object} metadata\`. Leave bare typedefs alone.
    - inline-import findings are NOT auto-fixable: each needs the two-edit hoist its note
      describes (add a top-level \`/** @import { T } from 'mod' */\` after that file's imports — or
      EXTEND an existing @import block from the same module — AND replace the inline
