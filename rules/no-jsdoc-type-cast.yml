@@ -1,0 +1,31 @@
+id: no-jsdoc-type-cast
+language: javascript
+severity: warning
+message: >-
+  This JSDoc cast assumes the expression has the requested type.
+  Prefer narrowing or a checked declaration where possible.
+note: |
+  For untrusted values, start with unknown and check the value before use.
+  For example, use instanceof for DOM nodes, guardedArrayIncludes from
+  @voxpelli/typed-utils for literal choices, or check an array entry directly.
+  For a known initializer, try a declaration annotation, a return type or
+  @satisfies. Never move a cast to an unchecked predicate just to silence it.
+  Keep a necessary interop cast when the compiler lacks information and
+  document the invariant. Verify the decision with tsc and a regression test.
+metadata:
+  autofixable: false
+  edits: context-dependent
+  applyMode: judgment
+  cheapModelSafe: false
+  gate: tsc --noEmit
+# A JSDoc type tag followed immediately by a parenthesized expression.
+# Restrict the match to a dedicated tag, skipping prose and @example blocks.
+# The separate no-jsdoc-any-type rule already diagnoses bare any.
+rule:
+  kind: comment
+  regex: '(?s)^/\*\*\s*(?:\*\s*)?@type\s*\{.+\}\s*\*/$'
+  not:
+    regex: '@type\s*\{\s*(?:const|unknown|any)\s*\}\s*\*/$'
+  precedes:
+    kind: parenthesized_expression
+    stopBy: neighbor

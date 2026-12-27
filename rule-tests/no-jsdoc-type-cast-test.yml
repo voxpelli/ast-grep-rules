@@ -1,0 +1,54 @@
+id: no-jsdoc-type-cast
+valid:
+- |
+  export const PRINTER_TARGETS = /** @type {const} */ (['standard', 'coreone']);
+- |
+  const raw = /** @type {unknown} */ (JSON.parse(text));
+- |
+  const raw = /** @type { unknown } */ (input);
+- |
+  const x = /** @type {any} */ (input);
+- |
+  /** @type {PrinterTarget[]} */
+  const printers = [];
+- |
+  /** @type {PrinterTarget} */
+  const target = (value);
+- |
+  /** @satisfies {Options} */
+  const options = {};
+- |
+  const el = /* @type {HTMLElement} */ (node);
+- |
+  const example = "/** @type {Target} */ (value)";
+- |
+  /**
+   * @example
+   * @type {Target}
+   */
+  const example = (value);
+- |
+  /** @type {number} */
+  const n = 1;
+  use((n));
+- |
+  const target = (value);
+invalid:
+- |
+  const el = /**
+   * @type {HTMLInputElement}
+   */ (query());
+- |
+  const fn = value => /** @type {FirmwareType} */ (value);
+- |
+  const item = /** @type {Profile} */ (profiles[0]);
+- |
+  const options = /** @type {{ port: number }} */ (raw);
+- |
+  const parsed = /** @type {Profile} */ (/** @type {unknown} */ (raw));
+- |
+  const pending = { value: /** @type {string | undefined} */ (undefined) };
+- |
+  const printer = /** @type {PrinterTarget} */ (input.value);
+- |
+  const x = /** @type {unknown[]} */ (data);
