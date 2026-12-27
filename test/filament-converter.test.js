@@ -16,6 +16,7 @@ const revisions = [
 
 function inventory (ts, path, source) {
   const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+  assert.equal(file.parseDiagnostics.length, 0, path);
   const casts = [];
   function visit (node) {
     if (ts.isParenthesizedExpression(node)) {
@@ -78,13 +79,39 @@ test('match TypeScript cast locations across filament-converter revisions', {
     'const plain = /* @type {Profile} */ (raw);',
     'const arrow = /** @type {Function} */ (x) => x;',
     '/** @type {number} */ const declared = (1);',
-  ].join('\\n');
+    'if /** @type {boolean} */ (flag) {}',
+    'while /** @type {boolean} */ (flag) break;',
+    'switch /** @type {string} */ (name) {}',
+    'const optional = /** @type {Foo} */ (v)?.prop;',
+    'const a = [/** @type {Foo} */ (x)];',
+    'const b = fn(/** @type {Foo} */ (x));',
+    'const c = /** @type {unknown[]} */ (v);',
+    'const d = /** @type {unknown | null} */ (v);',
+    'const e = /** @type {any} */ (v);',
+    'const label = "/** @type {Foo} */ (v)";',
+    'const f = /** @type {Foo} */ (v).method();',
+    'const g = /** @type {unknown} */ (v).field;',
+    'const h = /** @type {unknown} */ (/** @type {Foo} */ (v));',
+    'const i = /** @type {Foo} */ (v) ?? fallback;',
+    'function readValue() { return /** @type {Foo} */ (v); }',
+    'const j = /** @type {Foo} */ (v) && other;',
+    'const k = /** @type {Foo} */ (v).field[index];',
+    'const l = /** @satisfies {Foo} */ (v);',
+    'const m = /** @type {Foo} */ (v) === 0;',
+    'const n = /** @type {Foo} */ ((v));',
+    'const o = /** @type {Foo} */ (v)?.();',
+    'const u = /** @type {unknown} */ (v) || alt;',
+    'const z = /** @type {Foo} */ (v) instanceof Bar;',
+  ].join('\n');
   const probes = join(tmp, 'probes.js');
   await writeFile(probes, examples);
-  const hits = scan(bins[0], probes);
   const expectedLines = inventory(ts, 'probes.js', examples)
     .filter(x => !['unknown', 'const', 'any'].includes(x.type)).map(x => x.line);
-  t.diagnostic(`Context probes: TS ${expectedLines.join(',')} vs scanner ${hits.join(',')}`);
+  for (const bin of bins) {
+    const actual = scan(bin, probes).map(hit => Number(hit.split(':')[1])).sort((a, b) => a - b);
+    t.diagnostic(`Context probes: TS ${expectedLines.join(',')} vs scanner ${actual.join(',')}`);
+    assert.deepEqual(actual, expectedLines);
+  }
 
   for (const { ref, files, casts, warnings } of revisions) {
     const directory = join(tmp, ref);
