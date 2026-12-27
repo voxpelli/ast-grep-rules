@@ -2,16 +2,19 @@ id: no-jsdoc-type-cast
 language: javascript
 severity: warning
 message: >-
-  This JSDoc cast assumes the expression has the requested type.
-  Prefer narrowing or a checked declaration where possible.
+  This JSDoc cast tells TypeScript to trust the expression. Check the value or type its initializer.
 note: |
-  For untrusted values, start with unknown and check the value before use.
-  For example, use instanceof for DOM nodes, guardedArrayIncludes from
-  @voxpelli/typed-utils for literal choices, or check an array entry directly.
-  For a known initializer, try a declaration annotation, a return type or
-  @satisfies. Never move a cast to an unchecked predicate just to silence it.
-  Keep a necessary interop cast when the compiler lacks information and
-  document the invariant. Verify the decision with tsc and a regression test.
+  Pick the first case that applies:
+  1. External data or a DOM lookup? Check it at runtime. Start JSON at
+     `unknown`, use `instanceof` for elements and `guardedArrayIncludes`
+     from `@voxpelli/typed-utils` for a closed set of choices.
+  2. Array or map lookup? Read the entry once and handle a missing value.
+  3. Known initializer? Use a checked declaration, return type or
+     `@satisfies`. Keep literal inference with `@type {const}`.
+  4. A library declaration omits a proven invariant? Keep the necessary
+     cast and explain the evidence. Never hide it in an unchecked predicate.
+  Run the project's type check and exercise the missing or invalid case.
+  A type error after removing a cast shows where the proof is missing.
 metadata:
   autofixable: false
   edits: context-dependent

@@ -53,6 +53,16 @@ ordinary declarations, `@satisfies` and comments with leading prose. Review
 interop cases manually. The optional sweep only processes its original
 three rules. The new warning has no pilot data and is excluded from that sweep.
 
+### Checking a consumer
+
+Run `npm run test:consumer` on Linux with Git and npm to compare the rule
+with TypeScript's JSDoc parser on three pinned filament-converter trees.
+The test compares every diagnostic location, including the file and column,
+with both the rules package's CLI and the converter's locked CLI.
+It fetches public revisions and installs the pinned consumer dependencies in
+a temporary directory with lifecycle scripts disabled. GitHub Actions runs
+this check with `npm test`. Local `npm test` stays offline after installation.
+
 ### Editing object typedefs
 
 Keep `/** @typedef {object} Bare */` intact. Removing its only type causes

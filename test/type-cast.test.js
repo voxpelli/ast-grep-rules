@@ -22,11 +22,18 @@ test('cast warnings remain advisory and --update-all leaves the input intact', a
   await writeFile(file, fixture);
 
   const args = ['scan', '--filter', '^no-jsdoc-type-cast$'];
-  const output = execFileSync('ast-grep', [...args, '--json=compact', file], { encoding: 'utf8' });
+  const output = execFileSync('ast-grep', [...args, '--json=compact', '--include-metadata', file], { encoding: 'utf8' });
   const findings = JSON.parse(output);
   assert.deepEqual(findings.map(hit => hit.range.start.line), [2, 3, 4, 5, 6]);
   for (const hit of findings) {
     assert.equal(hit.severity, 'warning');
+    assert.match(hit.message, /JSDoc cast/);
+    assert.match(hit.note, /Pick the first case/);
+    assert.match(hit.note, /guardedArrayIncludes/);
+    assert.equal(hit.metadata.applyMode, 'judgment');
+    assert.equal(String(hit.metadata.autofixable), 'false');
+    assert.equal(String(hit.metadata.cheapModelSafe), 'false');
+    assert.equal(hit.metadata.gate, 'tsc --noEmit');
     assert.equal(hit.replacement, undefined);
   }
 
