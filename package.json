@@ -27,7 +27,7 @@
     "./workflows/*": "./workflows/*"
   },
   "scripts": {
-    "test": "ast-grep test"
+    "test": "ast-grep test && node --test test/type-cast.test.js"
   },
   "devDependencies": {
     "@ast-grep/cli": "^0.45.0"

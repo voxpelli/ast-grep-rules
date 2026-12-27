@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+
+// Keep both intentional casts alongside the patterns that prompted this rule.
+const fixture = `export const targets = /** @type {const} */ (['standard', 'coreone']);
+const raw = /** @type {unknown} */ (JSON.parse(text));
+const printers = checked.map(el => /** @type {PrinterTarget} */ (el.value));
+const firmware = /** @type {FirmwareType} */ (el.value);
+const pending = { converted: /** @type {ConvertedProfile | undefined} */ (undefined) };
+const preview = /** @type {PrinterTarget} */ (printers[0]);
+const selected = /** @type {PrinterTarget} */ (targetPrinters[0]);
+`;
+
+test('cast warnings remain advisory and --update-all leaves the input intact', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'jsdoc-casts-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const file = join(directory, 'converter.js');
+  await writeFile(file, fixture);
+
+  const args = ['scan', '--filter', '^no-jsdoc-type-cast$'];
+  const output = execFileSync('ast-grep', [...args, '--json=compact', file], { encoding: 'utf8' });
+  const findings = JSON.parse(output);
+  assert.deepEqual(findings.map(hit => hit.range.start.line), [2, 3, 4, 5, 6]);
+  for (const hit of findings) {
+    assert.equal(hit.severity, 'warning');
+    assert.equal(hit.replacement, undefined);
+  }
+
+  for (const pass of [1, 2]) {
+    execFileSync('ast-grep', [...args, '--update-all', file], { stdio: 'pipe' });
+    assert.equal(await readFile(file, 'utf8'), fixture, `update pass ${pass}`);
+  }
+});
