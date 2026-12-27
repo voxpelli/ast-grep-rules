@@ -33,9 +33,14 @@ function inventory (ts, path, source) {
   return casts;
 }
 
-function scan (bin, directory) {
+function warningLocations (casts) {
+  return casts.filter(item => !['unknown', 'const', 'any'].includes(item.type))
+    .map(({ path, line, column }) => `${path}:${line}:${column}`).sort();
+}
+
+function scan (bin, directory, target = directory) {
   const json = execFileSync(bin, [
-    'scan', '--filter', '^no-jsdoc-type-cast$', '--json=compact', directory,
+    'scan', '--filter', '^no-jsdoc-type-cast$', '--json=compact', target,
   ], { encoding: 'utf8' });
   return JSON.parse(json).map(hit => {
     assert.equal(hit.ruleId, 'no-jsdoc-type-cast');
@@ -102,15 +107,25 @@ test('match TypeScript cast locations across filament-converter revisions', {
     'const o = /** @type {Foo} */ (v)?.();',
     'const u = /** @type {unknown} */ (v) || alt;',
     'const z = /** @type {Foo} */ (v) instanceof Bar;',
+    'const args = fn /** @type {Foo} */ (v);',
+    'if (/** @type {boolean} */ (flag)) {}',
+    'const assign = /** @type {Foo} */ (v).name = value;',
+    'const plus = /** @type {number} */ (v).count++;',
+    'const modify = /** @type {Foo} */ (v).count += 1;',
+    'do {} while /** @type {boolean} */ (flag);',
+    'const q = /** @type {Foo} */ (raw).field?.[index] ?? null;',
+    'const init = /** @type {unknown} */ (v).field ?? alternative;',
+    'const arrow2 = /** @type {Function} */ (x, y) => x + y;',
   ].join('\n');
   const probes = join(tmp, 'probes.js');
   await writeFile(probes, examples);
-  const expectedLines = inventory(ts, 'probes.js', examples)
-    .filter(x => !['unknown', 'const', 'any'].includes(x.type)).map(x => x.line);
+  const probeCasts = inventory(ts, 'probes.js', examples);
+  const expectedProbes = warningLocations(probeCasts);
+  assert.equal(expectedProbes.length, 27);
   for (const bin of bins) {
-    const actual = scan(bin, probes).map(hit => Number(hit.split(':')[1])).sort((a, b) => a - b);
-    t.diagnostic(`Context probes: TS ${expectedLines.join(',')} vs scanner ${actual.join(',')}`);
-    assert.deepEqual(actual, expectedLines);
+    const actual = scan(bin, tmp, probes);
+    assert.deepEqual(actual, expectedProbes);
+    t.diagnostic(`Matched all ${actual.length} cast warnings in ${examples.split('\n').length} context probes`);
   }
 
   for (const { ref, files, casts, warnings } of revisions) {
@@ -122,8 +137,7 @@ test('match TypeScript cast locations across filament-converter revisions', {
     for (const path of paths) {
       all.push(...inventory(ts, path, await readFile(join(directory, path), 'utf8')));
     }
-    const expected = all.filter(item => !['unknown', 'const', 'any'].includes(item.type))
-      .map(({ path, line, column }) => `${path}:${line}:${column}`).sort();
+    const expected = warningLocations(all);
     assert.equal(all.length, casts, ref);
     assert.equal(expected.length, warnings, ref);
     for (const bin of bins) {

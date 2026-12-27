@@ -33,7 +33,9 @@ workflow under `workflows/` (an example script, not gated — see
 ### Reviewing expression casts
 
 The rule looks for a dedicated JSDoc `@type` tag immediately before a
-parenthesized expression. Keep literal inference with `@type {const}` and
+parenthesized expression, including a cast at the start of a property
+lookup, call or operator expression. It excludes control-flow parentheses,
+function arguments and arrow parameters. Keep literal inference with `@type {const}` and
 mark an untyped result with `@type {unknown}` before validating it.
 The existing `no-jsdoc-any-type` rule handles bare `any`.
 
