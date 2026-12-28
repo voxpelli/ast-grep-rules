@@ -31,6 +31,6 @@
     "test:consumer": "node --test test/filament-converter.test.js"
   },
   "devDependencies": {
-    "@ast-grep/cli": "^0.50.0"
+    "@ast-grep/cli": "^0.51.4"
   }
 }
