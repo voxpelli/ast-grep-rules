@@ -1,0 +1,217 @@
+id: no-jsdoc-type-cast
+snapshots:
+  ? |
+    /** @type {Function} */ (fn)();
+  : labels:
+    - source: /** @type {Function} */
+      style: primary
+      start: 0
+      end: 23
+    - source: (fn)()
+      style: secondary
+      start: 24
+      end: 30
+    - source: (fn)();
+      style: secondary
+      start: 24
+      end: 31
+  ? |
+    /** @type {Profile} */ (value).name;
+  : labels:
+    - source: /** @type {Profile} */
+      style: primary
+      start: 0
+      end: 22
+    - source: (value).name
+      style: secondary
+      start: 23
+      end: 35
+    - source: (value).name;
+      style: secondary
+      start: 23
+      end: 36
+  ? |
+    /** @type {Profile} */ (value);
+  : labels:
+    - source: /** @type {Profile} */
+      style: primary
+      start: 0
+      end: 22
+    - source: (value)
+      style: secondary
+      start: 23
+      end: 30
+    - source: (value);
+      style: secondary
+      start: 23
+      end: 31
+  ? |
+    const el = /**
+     * @type {HTMLInputElement}
+     */ (query());
+  : labels:
+    - source: |-
+        /**
+         * @type {HTMLInputElement}
+         */
+      style: primary
+      start: 11
+      end: 46
+    - source: |-
+        (query())
+      style: secondary
+      start: 47
+      end: 56
+  ? |
+    const fn = value => /** @type {FirmwareType} */ (value);
+  : labels:
+    - source: |-
+        /** @type {FirmwareType} */
+      style: primary
+      start: 20
+      end: 47
+    - source: |-
+        (value)
+      style: secondary
+      start: 48
+      end: 55
+  ? |
+    const item = /** @type {Profile} */ (profiles[0]);
+  : labels:
+    - source: |-
+        /** @type {Profile} */
+      style: primary
+      start: 13
+      end: 35
+    - source: |-
+        (profiles[0])
+      style: secondary
+      start: 36
+      end: 49
+  ? |
+    const name = /** @type {Profile} */ (value).name;
+  : labels:
+    - source: /** @type {Profile} */
+      style: primary
+      start: 13
+      end: 35
+    - source: (value).name
+      style: secondary
+      start: 36
+      end: 48
+  ? |
+    const options = /** @type {{ port: number }} */ (raw);
+  : labels:
+    - source: |-
+        /** @type {{ port: number }} */
+      style: primary
+      start: 16
+      end: 47
+    - source: |-
+        (raw)
+      style: secondary
+      start: 48
+      end: 53
+  ? |
+    const options = /** @type {{ server: { port: number }, tag: '@example' }} */ (raw);
+  : labels:
+    - source: '/** @type {{ server: { port: number }, tag: ''@example'' }} */'
+      style: primary
+      start: 16
+      end: 76
+    - source: (raw)
+      style: secondary
+      start: 77
+      end: 82
+  ? |
+    const parsed = /** @type {Profile} */ (/** @type {unknown} */ (raw));
+  : labels:
+    - source: |-
+        /** @type {Profile} */
+      style: primary
+      start: 15
+      end: 37
+    - source: |-
+        (/** @type {unknown} */ (raw))
+      style: secondary
+      start: 38
+      end: 68
+  ? |
+    const pending = { value: /** @type {string | undefined} */ (undefined) };
+  : labels:
+    - source: |-
+        /** @type {string | undefined} */
+      style: primary
+      start: 25
+      end: 58
+    - source: |-
+        (undefined)
+      style: secondary
+      start: 59
+      end: 70
+  ? |
+    const printer = /** @type {PrinterTarget} */ (input.value);
+  : labels:
+    - source: |-
+        /** @type {PrinterTarget} */
+      style: primary
+      start: 16
+      end: 44
+    - source: |-
+        (input.value)
+      style: secondary
+      start: 45
+      end: 58
+  ? |
+    const result = /** @type {Function} */ (fn)();
+  : labels:
+    - source: /** @type {Function} */
+      style: primary
+      start: 15
+      end: 38
+    - source: (fn)()
+      style: secondary
+      start: 39
+      end: 45
+  ? |
+    const x = /** @type {unknown[]
+     * } */ (data);
+  : labels:
+    - source: |-
+        /** @type {unknown[]
+         * } */
+      style: primary
+      start: 10
+      end: 38
+    - source: (data)
+      style: secondary
+      start: 39
+      end: 45
+  ? |
+    const x = /** @type {unknown[]} */ (data);
+  : labels:
+    - source: |-
+        /** @type {unknown[]} */
+      style: primary
+      start: 10
+      end: 34
+    - source: |-
+        (data)
+      style: secondary
+      start: 35
+      end: 41
+  ? |
+    if (ready) /** @type {Profile} */ (value).save();
+  : labels:
+    - source: /** @type {Profile} */
+      style: primary
+      start: 11
+      end: 33
+    - source: (value).save()
+      style: secondary
+      start: 34
+      end: 48
+    - source: (value).save();
+      style: secondary
+      start: 34
+      end: 49

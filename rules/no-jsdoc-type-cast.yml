@@ -1,0 +1,73 @@
+id: no-jsdoc-type-cast
+language: javascript
+severity: warning
+message: >-
+  This JSDoc cast tells TypeScript to trust the expression. Check the value or type its initializer.
+note: |
+  Pick the first case that applies:
+  1. External data or a DOM lookup? Check it at runtime. Start JSON at
+     `unknown`, use `instanceof` for elements and `guardedArrayIncludes`
+     from `@voxpelli/typed-utils` for a closed set of choices.
+  2. Array or map lookup? Read the entry once and handle a missing value.
+  3. Known initializer? Use a checked declaration, return type or
+     `@satisfies`. Keep literal inference with `@type {const}`.
+  4. A library declaration omits a proven invariant? Keep the necessary
+     cast and explain the evidence. Never hide it in an unchecked predicate.
+  Run the project's type check and exercise the missing or invalid case.
+  A type error after removing a cast shows where the proof is missing.
+metadata:
+  autofixable: false
+  edits: context-dependent
+  applyMode: judgment
+  cheapModelSafe: false
+  gate: tsc --noEmit
+# An ordinary @type declaration is followed by a declaration, not a cast.
+# The separate no-jsdoc-any-type rule already diagnoses bare any.
+rule:
+  kind: comment
+  # Allow nested braces and quoted @ signs, never a second JSDoc tag.
+  regex: >-
+    (?s)^/\*\*\s*(?:\*\s*)?@type\s*\{(?:[^@"'`]|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)+\}\s*\*/$
+  not:
+    regex: '@type\s*\{\s*(?:const|unknown|any)\s*(?:[\r\n][ \t]*\*\s*)?\}\s*\*/$'
+  precedes:
+    stopBy: neighbor
+    any:
+      - matches: cast-head
+      # At statement boundaries the immediate sibling wraps the expression.
+      - kind: expression_statement
+        has:
+          stopBy: neighbor
+          matches: cast-head
+utils:
+  cast-head:
+    any:
+      - kind: parenthesized_expression
+        # Exclude required control-flow parentheses, not the statement body.
+        not:
+          inside:
+            stopBy: neighbor
+            any:
+              - kind: if_statement
+              - kind: while_statement
+              - kind: switch_statement
+              - kind: do_statement
+              - kind: with_statement
+      # In (v).field or (v) + 1, the next sibling is the whole expression.
+      # Require an opening paren. Exclude arrow parameters and argument lists.
+      - all:
+          - regex: '^\('
+          - any:
+              - kind: member_expression
+              - kind: subscript_expression
+              - kind: call_expression
+              - kind: binary_expression
+              - kind: ternary_expression
+              - kind: update_expression
+              - kind: assignment_expression
+              - kind: augmented_assignment_expression
+              - kind: sequence_expression
+                not:
+                  has:
+                    kind: arrow_function
+                    nthChild: 1

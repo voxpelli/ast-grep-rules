@@ -27,7 +27,43 @@ workflow under `workflows/` (an example script, not gated — see
 |----|----------|---------|--------------|
 | `no-jsdoc-object-typedef` | warning | Named `@typedef {object} Name` followed by a typed `@property` or `@prop` tag in the same JSDoc block. Skips examples, fenced blocks and multiple typedefs. | **no** — remove `{object} ` only from the typedef tag |
 | `no-jsdoc-any-type` | warning | `@param`/`@returns`/`@type`/`@property {any}` | **no** — the correct narrower type (`unknown`, a named type, a union) is context-specific; a machine can't pick it |
+| `no-jsdoc-type-cast` | warning | JSDoc expression casts such as `/** @type {Target} */ (value)` | **no** — check the value or use a checked declaration |
 | `no-inline-jsdoc-import` | warning | inline `import('module').Type` at a **use-site** inside a **JSDoc block** (`/** … */` only — `//` and plain `/* … */` prose are ignored). **Excludes** `@typedef {import(...)}` (a type ALIAS / cross-module re-export — the inline import IS the definition) and a `x is import(...).T` type-predicate position (the hoisted `@import` doesn't resolve there on the TS/JSDoc toolchain) | **no** — a correct fix must BOTH rewrite the inline ref → bare `Type` AND add a top-level `/** @import { Type } from 'module' */`; ast-grep's fix is node-local (matched comment only) and can't insert the second edit, so rewriting alone would leave `Type` undefined. Hoist by hand |
+
+### Reviewing expression casts
+
+The rule looks for a dedicated JSDoc `@type` tag immediately before a
+parenthesized expression, including a cast at the start of a property
+lookup, call or operator expression. It excludes control-flow parentheses,
+function arguments and arrow parameters. Keep literal inference with `@type {const}` and
+mark an untyped result with `@type {unknown}` before validating it.
+The existing `no-jsdoc-any-type` rule handles bare `any`.
+
+```js
+const targets = /** @type {const} */ (['standard', 'coreone']);
+const raw = /** @type {unknown} */ (JSON.parse(text));
+
+// Avoid assuming input.value is a supported target.
+// Check membership with a type guard before using the value.
+if (guardedArrayIncludes(targets, input.value)) {
+  selectPrinter(input.value);
+}
+```
+
+This syntax check cannot prove whether a cast is safe. It deliberately skips
+ordinary declarations, `@satisfies` and comments with leading prose. Review
+interop cases manually. The optional sweep only processes its original
+three rules. The new warning has no pilot data and is excluded from that sweep.
+
+### Checking a consumer
+
+Run `npm run test:consumer` on Linux with Git and npm to compare the rule
+with TypeScript's JSDoc parser on three pinned filament-converter trees.
+The test compares every diagnostic location, including the file and column,
+with both the rules package's CLI and the converter's locked CLI.
+It fetches public revisions and installs the pinned consumer dependencies in
+a temporary directory with lifecycle scripts disabled. GitHub Actions runs
+this check with `npm test`. Local `npm test` stays offline after installation.
 
 ### Editing object typedefs
 
@@ -50,7 +86,7 @@ The [0.45.0 compatibility notes](./COMPAT-FIX-0-45.md) explain why the rules
 use static messages. Comment binding works again in a local 0.51.4 check.
 The replacement still needs to target only the typedef tag.
 
-All three are `severity: warning` heuristics (house `SHOULD`s), so
+All four are `severity: warning` heuristics (house `SHOULD`s), so
 `ast-grep scan` exits 0 on findings — they surface, they do not fail CI on their
 own.
 
@@ -103,13 +139,14 @@ Per-rule values:
 |------|---------------|---------|-------------|------------------|--------|
 | `no-jsdoc-object-typedef` | `false` | `1` | `manual` | `true` | `tsc --noEmit` |
 | `no-inline-jsdoc-import` | `false` | `2` | `agent` | `true` | `tsc --noEmit` |
+| `no-jsdoc-type-cast` | `false` | `context-dependent` | `judgment` | `false` | `tsc --noEmit` |
 | `no-jsdoc-any-type` | `false` | `context-dependent` | `judgment` | `false` | `tsc --noEmit` |
 
 ## Applying these rules with an AI agent
 
 These rules are designed so a **cheap model can apply the fix from the diagnostic
 alone**, made safe by the `tsc` gate rather than by agent consensus. In ESLint's
-vocabulary: all three are currently `suggestion`-class — agent-in-the-loop or
+vocabulary: all four are currently `suggestion`-class — agent-in-the-loop or
 manual, never a blind `--fix`. Review the matched comment before an edit.
 
 **The `tsc` gate is the semantic backstop.** "Auto-fixable" is a *syntactic*
