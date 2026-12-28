@@ -25,23 +25,34 @@ metadata:
 # The separate no-jsdoc-any-type rule already diagnoses bare any.
 rule:
   kind: comment
-  regex: '(?s)^/\*\*\s*(?:\*\s*)?@type\s*\{.+\}\s*\*/$'
+  # Allow nested braces and quoted @ signs, never a second JSDoc tag.
+  regex: >-
+    (?s)^/\*\*\s*(?:\*\s*)?@type\s*\{(?:[^@"'`]|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)+\}\s*\*/$
   not:
-    any:
-      - regex: '@type\s*\{\s*(?:const|unknown|any)\s*\}\s*\*/$'
-      # Control-flow parentheses are required syntax, not an assertion.
-      - inside:
-          stopBy: neighbor
-          any:
-            - kind: if_statement
-            - kind: while_statement
-            - kind: switch_statement
-            - kind: do_statement
-            - kind: with_statement
+    regex: '@type\s*\{\s*(?:const|unknown|any)\s*\}\s*\*/$'
   precedes:
     stopBy: neighbor
     any:
+      - matches: cast-head
+      # At statement boundaries the immediate sibling wraps the expression.
+      - kind: expression_statement
+        has:
+          stopBy: neighbor
+          matches: cast-head
+utils:
+  cast-head:
+    any:
       - kind: parenthesized_expression
+        # Exclude required control-flow parentheses, not the statement body.
+        not:
+          inside:
+            stopBy: neighbor
+            any:
+              - kind: if_statement
+              - kind: while_statement
+              - kind: switch_statement
+              - kind: do_statement
+              - kind: with_statement
       # In (v).field or (v) + 1, the next sibling is the whole expression.
       # Require an opening paren. Exclude arrow parameters and argument lists.
       - all:
@@ -56,3 +67,7 @@ rule:
               - kind: assignment_expression
               - kind: augmented_assignment_expression
               - kind: sequence_expression
+                not:
+                  has:
+                    kind: arrow_function
+                    nthChild: 1

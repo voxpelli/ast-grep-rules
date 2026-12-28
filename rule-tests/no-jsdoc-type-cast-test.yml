@@ -33,6 +33,26 @@ valid:
   use((n));
 - |
   const target = (value);
+- |
+  const demo = /**
+   * @type {{ port: number }}
+   * @example
+   * const sample = { port: 80 }
+   */ (value);
+- |
+  /** @type {Profile} @example {name: "demo"} */ (value).name;
+- |
+  const demo = /** @type {Profile} @example {name} @example {other} */ (value);
+- |
+  /** @type {Profile} */ /* detached */ (value).name;
+- |
+  /** @type {Profile} */ use((value));
+- |
+  /** @type {Function} */ (value) => (value);
+- |
+  /** @type {Function} */ (value) => value, use((other));
+- |
+  if /** @type {boolean} */ (flag) {}
 invalid:
 - |
   const el = /**
@@ -52,3 +72,17 @@ invalid:
   const printer = /** @type {PrinterTarget} */ (input.value);
 - |
   const x = /** @type {unknown[]} */ (data);
+- |
+  const name = /** @type {Profile} */ (value).name;
+- |
+  const result = /** @type {Function} */ (fn)();
+- |
+  /** @type {Profile} */ (value);
+- |
+  /** @type {Profile} */ (value).name;
+- |
+  /** @type {Function} */ (fn)();
+- |
+  if (ready) /** @type {Profile} */ (value).save();
+- |
+  const options = /** @type {{ server: { port: number }, tag: '@example' }} */ (raw);

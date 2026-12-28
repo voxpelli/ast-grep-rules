@@ -1,6 +1,51 @@
 id: no-jsdoc-type-cast
 snapshots:
   ? |
+    /** @type {Function} */ (fn)();
+  : labels:
+    - source: /** @type {Function} */
+      style: primary
+      start: 0
+      end: 23
+    - source: (fn)()
+      style: secondary
+      start: 24
+      end: 30
+    - source: (fn)();
+      style: secondary
+      start: 24
+      end: 31
+  ? |
+    /** @type {Profile} */ (value).name;
+  : labels:
+    - source: /** @type {Profile} */
+      style: primary
+      start: 0
+      end: 22
+    - source: (value).name
+      style: secondary
+      start: 23
+      end: 35
+    - source: (value).name;
+      style: secondary
+      start: 23
+      end: 36
+  ? |
+    /** @type {Profile} */ (value);
+  : labels:
+    - source: /** @type {Profile} */
+      style: primary
+      start: 0
+      end: 22
+    - source: (value)
+      style: secondary
+      start: 23
+      end: 30
+    - source: (value);
+      style: secondary
+      start: 23
+      end: 31
+  ? |
     const el = /**
      * @type {HTMLInputElement}
      */ (query());
@@ -44,6 +89,17 @@ snapshots:
       start: 36
       end: 49
   ? |
+    const name = /** @type {Profile} */ (value).name;
+  : labels:
+    - source: /** @type {Profile} */
+      style: primary
+      start: 13
+      end: 35
+    - source: (value).name
+      style: secondary
+      start: 36
+      end: 48
+  ? |
     const options = /** @type {{ port: number }} */ (raw);
   : labels:
     - source: |-
@@ -56,6 +112,17 @@ snapshots:
       style: secondary
       start: 48
       end: 53
+  ? |
+    const options = /** @type {{ server: { port: number }, tag: '@example' }} */ (raw);
+  : labels:
+    - source: '/** @type {{ server: { port: number }, tag: ''@example'' }} */'
+      style: primary
+      start: 16
+      end: 76
+    - source: (raw)
+      style: secondary
+      start: 77
+      end: 82
   ? |
     const parsed = /** @type {Profile} */ (/** @type {unknown} */ (raw));
   : labels:
@@ -96,6 +163,17 @@ snapshots:
       start: 45
       end: 58
   ? |
+    const result = /** @type {Function} */ (fn)();
+  : labels:
+    - source: /** @type {Function} */
+      style: primary
+      start: 15
+      end: 38
+    - source: (fn)()
+      style: secondary
+      start: 39
+      end: 45
+  ? |
     const x = /** @type {unknown[]} */ (data);
   : labels:
     - source: |-
@@ -108,3 +186,18 @@ snapshots:
       style: secondary
       start: 35
       end: 41
+  ? |
+    if (ready) /** @type {Profile} */ (value).save();
+  : labels:
+    - source: /** @type {Profile} */
+      style: primary
+      start: 11
+      end: 33
+    - source: (value).save()
+      style: secondary
+      start: 34
+      end: 48
+    - source: (value).save();
+      style: secondary
+      start: 34
+      end: 49
