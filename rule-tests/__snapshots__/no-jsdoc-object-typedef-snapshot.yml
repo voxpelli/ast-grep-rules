@@ -14,3 +14,68 @@ snapshots:
       style: primary
       start: 0
       end: 58
+  ? |
+    /**
+     * @typedef {object} PacketData
+     * @property {object} metadata
+     */
+  : labels:
+    - source: |-
+        /**
+         * @typedef {object} PacketData
+         * @property {object} metadata
+         */
+      style: primary
+      start: 0
+      end: 70
+  ? |
+    /**
+     * @typedef {object} PacketData - fields from the header
+     *
+     * @property {string} key
+     */
+  : labels:
+    - source: |-
+        /**
+         * @typedef {object} PacketData - fields from the header
+         *
+         * @property {string} key
+         */
+      style: primary
+      start: 0
+      end: 93
+  ? |
+    /**
+     * Metadata for a packet.
+     * @typedef {object} PacketData
+     * @prop {number} count
+     */
+  : labels:
+    - source: |-
+        /**
+         * Metadata for a packet.
+         * @typedef {object} PacketData
+         * @prop {number} count
+         */
+      style: primary
+      start: 0
+      end: 89
+  ? |
+    /** @typedef {object} PacketData
+     * @property {string} [name]
+     */
+  : labels:
+    - source: |-
+        /** @typedef {object} PacketData
+         * @property {string} [name]
+         */
+      style: primary
+      start: 0
+      end: 65
+  ? |
+    /** @typedef {object} PacketData @property {object} metadata */
+  : labels:
+    - source: /** @typedef {object} PacketData @property {object} metadata */
+      style: primary
+      start: 0
+      end: 63

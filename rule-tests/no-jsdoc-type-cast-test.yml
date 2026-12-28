@@ -1,0 +1,100 @@
+id: no-jsdoc-type-cast
+valid:
+- |
+  export const PRINTER_TARGETS = /** @type {const} */ (['standard', 'coreone']);
+- |
+  const raw = /** @type {unknown} */ (JSON.parse(text));
+- |
+  const raw = /** @type { unknown } */ (input);
+- |
+  const x = /** @type {any} */ (input);
+- |
+  const targets = /** @type {const
+   * } */ (['standard']);
+- |
+  const raw = /** @type {unknown
+   * } */ (input);
+- |
+  const x = /** @type {any
+   * } */ (input);
+- |
+  /** @type {PrinterTarget[]} */
+  const printers = [];
+- |
+  /** @type {PrinterTarget} */
+  const target = (value);
+- |
+  /** @satisfies {Options} */
+  const options = {};
+- |
+  const el = /* @type {HTMLElement} */ (node);
+- |
+  const example = "/** @type {Target} */ (value)";
+- |
+  /**
+   * @example
+   * @type {Target}
+   */
+  const example = (value);
+- |
+  /** @type {number} */
+  const n = 1;
+  use((n));
+- |
+  const target = (value);
+- |
+  const demo = /**
+   * @type {{ port: number }}
+   * @example
+   * const sample = { port: 80 }
+   */ (value);
+- |
+  /** @type {Profile} @example {name: "demo"} */ (value).name;
+- |
+  const demo = /** @type {Profile} @example {name} @example {other} */ (value);
+- |
+  /** @type {Profile} */ /* detached */ (value).name;
+- |
+  /** @type {Profile} */ use((value));
+- |
+  /** @type {Function} */ (value) => (value);
+- |
+  /** @type {Function} */ (value) => value, use((other));
+- |
+  if /** @type {boolean} */ (flag) {}
+invalid:
+- |
+  const el = /**
+   * @type {HTMLInputElement}
+   */ (query());
+- |
+  const fn = value => /** @type {FirmwareType} */ (value);
+- |
+  const item = /** @type {Profile} */ (profiles[0]);
+- |
+  const options = /** @type {{ port: number }} */ (raw);
+- |
+  const parsed = /** @type {Profile} */ (/** @type {unknown} */ (raw));
+- |
+  const pending = { value: /** @type {string | undefined} */ (undefined) };
+- |
+  const printer = /** @type {PrinterTarget} */ (input.value);
+- |
+  const x = /** @type {unknown[]} */ (data);
+- |
+  const x = /** @type {unknown[]
+   * } */ (data);
+- |
+  const name = /** @type {Profile} */ (value).name;
+- |
+  const result = /** @type {Function} */ (fn)();
+- |
+  /** @type {Profile} */ (value);
+- |
+  /** @type {Profile} */ (value).name;
+- |
+  /** @type {Function} */ (fn)();
+- |
+  if (ready) /** @type {Profile} */ (value).save();
+- |
+  const options = /** @type {{ server: { port: number }, tag: '@example' }} */ (raw);

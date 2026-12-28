@@ -1,29 +1,28 @@
 id: no-jsdoc-object-typedef
 language: javascript
-# Diagnostic is authored as an agent-executable instruction, split across
-# ast-grep's three fields: `message` = one line WHAT; `note` = the HOW
-# (multi-line markdown); `metadata` = machine-readable routing so a scout→apply
-# harness picks a strategy without parsing prose.
-# NOTE: `$NAME` interpolation and `fix:` were lost when ast-grep 0.45.0 broke
-# `pattern: $C` binding for comment nodes. Revert to the `transform`-based
-# version if/when ast-grep restores comment metavariable binding.
 message: >-
-  Redundant `{object}` on `@typedef {object}` — the `@property` tags below
-  already define the shape. See note for the manual fix.
+  The property tags define this typedef. Remove only the typedef's
+  redundant `{object}` annotation.
 note: |
-  Delete `{object} ` so the tag reads `@typedef NAME`. The `@property` tags
-  below already carry the shape, so removing `{object}` is behaviour-neutral
-  — a pure syntactic simplification, never a type change.
-  NOTE: This rule was previously auto-fixable but the `fix` was lost when
-  ast-grep 0.45.0 broke `pattern: $C` binding for comment nodes. The fix is
-  still a simple manual edit: remove `{object} ` from the `@typedef` line.
+  Check that the properties belong to this typedef. Change
+  `@typedef {object} Name` to `@typedef Name` and leave every other
+  tag unchanged, including `@property {object} metadata`.
+  Keep the annotation on a typedef without properties.
+  Run the project's type check after editing.
 metadata:
-  autofixable: false      # was true; pattern metavariable binding broken in 0.45.0
+  autofixable: false
   edits: 1
-  applyMode: manual       # was bulk; now requires manual edit until upstream fix
+  applyMode: manual
   cheapModelSafe: true
   gate: tsc --noEmit
 severity: warning
 rule:
   kind: comment
-  regex: '@typedef\s+\{object\}'
+  all:
+    - regex: '^/\*\*'
+    # Require the next tag to describe a property of the same named
+    # typedef. Do not infer a shape from an unrelated tag later in the file.
+    - regex: '(?m)^(?:/\*\*|[ \t]*\*?)[ \t]*@typedef[ \t]+\{object\}[ \t]+[\w$]+(?:[ \t]+-[^@\r\n]*)?\s[\s*]*@prop(?:erty)?[ \t]+\{'
+    # A comment is one match. Keep ambiguous blocks out of the sweep.
+    - not:
+        regex: '(?s)@example\b|```|~~~|@typedef\b.*@typedef\b'

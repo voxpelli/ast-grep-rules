@@ -1,5 +1,5 @@
 // haiku-jsdoc-sweep.workflow.js — a generalized, reusable Claude Code Workflow
-// that applies the three @voxpelli/ast-grep-rules JSDoc rules across a repo with
+// that applies three @voxpelli/ast-grep-rules JSDoc rules across a repo with
 // a CHEAP-MODEL FLEET, made safe by the repo's own type gate rather than by
 // agent consensus.
 //
@@ -17,8 +17,8 @@
 //              Every finding-carrying file lands in exactly one grouping
 //              (file-disjoint), so parallel agents never fight over a file.
 //   3. Apply   (1 cheap agent per grouping, parallel) fixes each finding by
-//              doing EXACTLY what the rule's message/note says — bulk
-//              --update-all for object-typedefs, the two-edit hoist for inline
+//              doing EXACTLY what the rule's message/note says — manual
+//              typedef edits, the two-edit hoist for inline
 //              imports, `unknown`+narrow (or "leave it") for `any`. No repo-wide
 //              build, no commit.
 //   4. Recover retries an unclean grouping once on the cheap model.
@@ -87,6 +87,8 @@ const GATE = A.gate;
 const CAP = A.cap || 12;
 const LABEL = A.label || 'sweep';
 const AG = A.astGrepBin || 'ast-grep';
+// Only sweep the rules covered by the scout schema and apply prompt.
+const SCAN = `${AG} scan --filter '^(no-jsdoc-any-type|no-jsdoc-object-typedef|no-inline-jsdoc-import)$'`;
 const JQ = A.jqBin || 'jq';
 const CFG = A.sgconfig || `${ROOT}/node_modules/@voxpelli/ast-grep-rules/sgconfig.yml`;
 const absGlobs = A.moduleGlobs.split(/\s+/).map(g => `${ROOT}/${g}`).join(' ');
@@ -163,7 +165,7 @@ const shortMod = m => m.split('/').slice(-2).join('/');
 function scoutPrompt () {
   return `You are SCOUTING for JSDoc lint findings (discovery only — edit NOTHING). Run exactly:
 
-  ${AG} scan -c ${CFG} ${absGlobs} --json=compact 2>/dev/null | ${JQ} -c '[.[] | {file: .file, ruleId: .ruleId}]'
+  ${SCAN} -c ${CFG} ${absGlobs} --json=compact 2>/dev/null | ${JQ} -c '[.[] | {file: .file, ruleId: .ruleId}]'
 
 Each element is a finding with an absolute .file and a .ruleId. Map ruleId → rule:
   no-inline-jsdoc-import → "inline"; no-jsdoc-object-typedef → "object"; no-jsdoc-any-type → "any".
@@ -182,10 +184,11 @@ conventions, don't ask anyone. Edit ONLY these files (do not touch any other fil
 ${g.files.map(f => '  - ' + f).join('\n')}
 
 Steps:
-1. List findings + read every FULL message AND note:  ${AG} scan -c ${CFG} ${files}
+1. List findings + read every FULL message AND note:  ${SCAN} -c ${CFG} ${files}
 2. Resolve every finding by doing EXACTLY what its message/note instructs. Efficiency:
-   - object-typedef findings are bulk auto-fixable — clear them for these files in one shot:
-     ${AG} scan -c ${CFG} ${files} --update-all   (run WITHOUT --json; --update-all is dropped when --json is present)
+   - object-typedef findings: check that the properties belong to the named typedef.
+     Remove only \`{object} \` after \`@typedef\`. Preserve all property types, including
+     \`@property {object} metadata\`. Leave bare typedefs alone.
    - inline-import findings are NOT auto-fixable: each needs the two-edit hoist its note
      describes (add a top-level \`/** @import { T } from 'mod' */\` after that file's imports — or
      EXTEND an existing @import block from the same module — AND replace the inline
@@ -196,7 +199,7 @@ Steps:
      to LEAVE (a 3rd-party boundary value, or a \`(...args: any[]) => any\` top-function type), leave it.
    If a message/note says a finding must NOT be changed a certain way (e.g. a \`@typedef {import()}\`
    re-export, or an \`x is import().T\` predicate), respect it.
-3. Re-run \`${AG} scan -c ${CFG} ${files}\` and confirm 0 FIXABLE findings for these files
+3. Re-run \`${SCAN} -c ${CFG} ${files}\` and confirm 0 FIXABLE findings for these files
    (a deliberately-left \`any\` the note told you to keep is not a failure).
 4. Do NOT run any project-wide build/test. Do NOT git commit/push. Leave edits in the working tree.
 

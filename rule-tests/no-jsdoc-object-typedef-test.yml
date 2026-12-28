@@ -9,9 +9,91 @@ valid:
   /**
    * @typedef {string} Bar
    */
+- |
+  /** @typedef {object} Bare */
+- |
+  /**
+   * @typedef {object} Bare
+   * @see Other
+   */
+- |
+  /** @typedef {object} Bare */
+  /** @property {string} unrelated */
+- |
+  /**
+   * @typedef {object} Bare
+   * @typedef {string} Other
+   * @property {string} name
+   */
+- |
+  /**
+   * @typedef PacketData
+   * @property {object} metadata
+   */
+- |
+  // @typedef {object} PacketData @property {string} name
+- |
+  /*
+   * @typedef {object} PacketData
+   * @property {object} metadata
+   */
+- |
+  /**
+   * An example of `@typedef {object} PacketData`.
+   * @property {object} metadata
+   */
+- |
+  /**
+   * @example
+   * @typedef {object} PacketData
+   * @property {object} metadata
+   */
+- |
+  /**
+   * @typedef {object} Bare
+   * @returns {object} Other
+   * @property {number} count
+   */
+- |
+  /**
+   * ```js
+   * @typedef {object} PacketData
+   * @property {object} metadata
+   * ```
+   */
+- |
+  /**
+   * ~~~js
+   * @typedef {object} PacketData
+   * @property {object} metadata
+   * ~~~
+   */
 invalid:
 - |
   /**
    * @typedef {object} Foo
    * @property {string} bar
+   */
+- |
+  /**
+   * @typedef {object} PacketData
+   * @property {object} metadata
+   */
+- |
+  /** @typedef {object} PacketData
+   * @property {string} [name]
+   */
+- |
+  /**
+   * Metadata for a packet.
+   * @typedef {object} PacketData
+   * @prop {number} count
+   */
+- |
+  /** @typedef {object} PacketData @property {object} metadata */
+- |
+  /**
+   * @typedef {object} PacketData - fields from the header
+   *
+   * @property {string} key
    */
