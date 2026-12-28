@@ -1,6 +1,6 @@
 {
   "name": "@voxpelli/ast-grep-rules",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Portable, project-authored ast-grep YAML lint rules enforcing house JSDoc/ESM JS conventions",
   "homepage": "https://tangled.org/voxpelli.com/ast-grep-rules",
   "repository": {
