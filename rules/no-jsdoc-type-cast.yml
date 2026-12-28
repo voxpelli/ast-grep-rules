@@ -29,7 +29,7 @@ rule:
   regex: >-
     (?s)^/\*\*\s*(?:\*\s*)?@type\s*\{(?:[^@"'`]|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)+\}\s*\*/$
   not:
-    regex: '@type\s*\{\s*(?:const|unknown|any)\s*\}\s*\*/$'
+    regex: '@type\s*\{\s*(?:const|unknown|any)\s*(?:[\r\n][ \t]*\*\s*)?\}\s*\*/$'
   precedes:
     stopBy: neighbor
     any:

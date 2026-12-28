@@ -9,6 +9,15 @@ valid:
 - |
   const x = /** @type {any} */ (input);
 - |
+  const targets = /** @type {const
+   * } */ (['standard']);
+- |
+  const raw = /** @type {unknown
+   * } */ (input);
+- |
+  const x = /** @type {any
+   * } */ (input);
+- |
   /** @type {PrinterTarget[]} */
   const printers = [];
 - |
@@ -72,6 +81,9 @@ invalid:
   const printer = /** @type {PrinterTarget} */ (input.value);
 - |
   const x = /** @type {unknown[]} */ (data);
+- |
+  const x = /** @type {unknown[]
+   * } */ (data);
 - |
   const name = /** @type {Profile} */ (value).name;
 - |
